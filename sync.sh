@@ -21,3 +21,13 @@ node convert.mjs "$work/t" "https://github.com/$REPO"
 gh release create -R "$REPO" "$tag" "$work/theme.tar.gz" \
   --title "$tag（繁體）" --notes "Upstream $UPSTREAM $tag, converted to Traditional Chinese (OpenCC cn→hk)."
 echo "published $tag"
+
+# Apply it on the hub too: the hub itself only offers an update button.
+HUB=https://monitor.askgem.xyz
+pw=$(OP_SERVICE_ACCOUNT_TOKEN=$(cat ~/.config/op/service-account-token) \
+  op item get "monitor hub (monitor.askgem.xyz)" --vault Automation --fields password --reveal)
+hub() { curl -fsS --max-time 120 -c "$work/jar" -b "$work/jar" -H "Origin: $HUB" -H 'Content-Type: application/json' "$@"; }
+hub -X POST "$HUB/api/auth/login" -d "$(jq -n --arg p "$pw" '{password: $p}')" >/dev/null
+hub -X POST "$HUB/api/themes/inkpond/update" >/dev/null
+hub -X POST "$HUB/api/auth/logout" >/dev/null || true
+echo "updated the hub to $tag"
