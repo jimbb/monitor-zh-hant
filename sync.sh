@@ -17,8 +17,7 @@ gh release download -R "$UPSTREAM" "$tag" -p 'theme.tar.gz*' -D "$work"
 mkdir "$work/t" && tar xzf "$work/theme.tar.gz" -C "$work/t"
 [ -f node_modules/opencc-js/package.json ] || npm ci --silent
 node convert.mjs "$work/t" "https://github.com/$REPO"
-tar czf "$work/out.tar.gz" -C "$work/t" $(ls -A "$work/t")   # same top-level layout as upstream: dist/, theme.json, preview.png
-mv "$work/out.tar.gz" "$work/theme.tar.gz"
+(cd "$work/t" && tar czf ../theme.tar.gz -- *)   # same top-level layout as upstream: dist/, theme.json, preview.png
 gh release create -R "$REPO" "$tag" "$work/theme.tar.gz" \
   --title "$tag（繁體）" --notes "Upstream $UPSTREAM $tag, converted to Traditional Chinese (OpenCC cn→hk)."
 echo "published $tag"
