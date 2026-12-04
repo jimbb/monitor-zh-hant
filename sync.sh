@@ -27,7 +27,7 @@ HUB=https://monitor.askgem.xyz
 pw=$(OP_SERVICE_ACCOUNT_TOKEN=$(cat ~/.config/op/service-account-token) \
   op item get "monitor hub (monitor.askgem.xyz)" --vault Automation --fields password --reveal)
 hub() { curl -fsS --max-time 120 -c "$work/jar" -b "$work/jar" -H "Origin: $HUB" -H 'Content-Type: application/json' "$@"; }
-hub -X POST "$HUB/api/auth/login" -d "$(jq -n --arg p "$pw" '{password: $p}')" >/dev/null
+printf '%s' "$pw" | jq -Rs '{password: .}' | hub -X POST "$HUB/api/auth/login" --data-binary @- >/dev/null   # secret via stdin, not argv
 hub -X POST "$HUB/api/themes/inkpond/update" >/dev/null
 hub -X POST "$HUB/api/auth/logout" >/dev/null || true
 echo "updated the hub to $tag"
